@@ -52,7 +52,7 @@ generate_test_pngs() {
 
 # Test: Basic conversion
 test_basic_conversion() {
-    "$PROJECT_DIR/piskel2bmp.sh" "$TEST_DIR/test_input.zip" "$TEST_DIR/output"
+    "$PROJECT_DIR/piskel2bmp.sh" -o "$TEST_DIR/output" "$TEST_DIR/test_input.zip"
 
     # Check that BMP files were created
     if [ ! -f "$TEST_DIR/output/frame_001.bmp" ]; then
@@ -113,7 +113,7 @@ test_invalid_file_type() {
 test_portrait_mode() {
     mkdir -p "$TEST_DIR/portrait_output"
 
-    "$PROJECT_DIR/piskel2bmp.sh" -p "$TEST_DIR/test_input.zip" "$TEST_DIR/portrait_output"
+    "$PROJECT_DIR/piskel2bmp.sh" -p -o "$TEST_DIR/portrait_output" "$TEST_DIR/test_input.zip"
 
     # Check that BMP was created
     if [ ! -f "$TEST_DIR/portrait_output/frame_001.bmp" ]; then

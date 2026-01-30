@@ -14,17 +14,18 @@ NC='\033[0m' # No Color
 
 # Default options
 ORIENTATION="landscape"
+OUTPUT_DIR="./bmps"
 
 usage() {
-    echo "Usage: $0 [options] <input.zip> [output_dir]"
+    echo "Usage: $0 [options] <input.zip>"
     echo ""
     echo "Arguments:"
-    echo "  input.zip   ZIP file exported from Piskel containing PNG frames"
-    echo "  output_dir  Output directory for BMP files (default: ./bmps)"
+    echo "  input.zip            ZIP file exported from Piskel containing PNG frames"
     echo ""
     echo "Options:"
-    echo "  -p, --portrait   Rotate images 90° for portrait mode (default: landscape)"
-    echo "  -h, --help       Show this help message"
+    echo "  -o, --output <dir>   Output directory for BMP files (default: ./bmps)"
+    echo "  -p, --portrait       Rotate images 90° for portrait mode (default: landscape)"
+    echo "  -h, --help           Show this help message"
     exit 1
 }
 
@@ -47,6 +48,10 @@ sanitize_filename() {
 # Parse options
 while [[ $# -gt 0 ]]; do
     case $1 in
+        -o|--output)
+            OUTPUT_DIR="$2"
+            shift 2
+            ;;
         -p|--portrait)
             ORIENTATION="portrait"
             shift
@@ -69,7 +74,6 @@ if [ $# -lt 1 ]; then
 fi
 
 INPUT_ZIP="$1"
-OUTPUT_DIR="${2:-./bmps}"
 
 # Validate input file
 if [ ! -f "$INPUT_ZIP" ]; then
