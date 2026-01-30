@@ -1,0 +1,13 @@
+# Output directory
+bmps/
+
+# Test artifacts
+test/tmp/
+
+# macOS
+.DS_Store
+
+# Editor
+*.swp
+*.swo
+*~
