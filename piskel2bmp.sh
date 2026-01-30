@@ -2,7 +2,7 @@
 #
 # piskel2bmp - Convert Piskel PNG exports to BMP files for Adafruit Matrix Portal
 #
-# Usage: ./piskel2bmp.sh <input.zip> [output_dir]
+# Usage: ./piskel2bmp.sh [options] <input.zip> [output_dir]
 #
 
 set -e
@@ -12,12 +12,19 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 NC='\033[0m' # No Color
 
+# Default options
+ORIENTATION="landscape"
+
 usage() {
-    echo "Usage: $0 <input.zip> [output_dir]"
+    echo "Usage: $0 [options] <input.zip> [output_dir]"
     echo ""
     echo "Arguments:"
     echo "  input.zip   ZIP file exported from Piskel containing PNG frames"
     echo "  output_dir  Output directory for BMP files (default: ./bmps)"
+    echo ""
+    echo "Options:"
+    echo "  -p, --portrait   Rotate images 90° for portrait mode (default: landscape)"
+    echo "  -h, --help       Show this help message"
     exit 1
 }
 
@@ -36,6 +43,25 @@ sanitize_filename() {
     # Replace spaces with underscores, remove special chars except dash/underscore
     echo "$name" | tr ' ' '_' | tr -cd '[:alnum:]._-'
 }
+
+# Parse options
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -p|--portrait)
+            ORIENTATION="portrait"
+            shift
+            ;;
+        -h|--help)
+            usage
+            ;;
+        -*)
+            error "Unknown option: $1"
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
 
 # Check arguments
 if [ $# -lt 1 ]; then
@@ -75,9 +101,18 @@ fi
 
 PNG_COUNT=$(echo "$PNG_FILES" | wc -l | tr -d ' ')
 echo "Found $PNG_COUNT PNG file(s)"
+echo "Mode: $ORIENTATION"
 
 # Create output directory
 mkdir -p "$OUTPUT_DIR"
+
+# Build ffmpeg filter for rotation
+if [ "$ORIENTATION" = "portrait" ]; then
+    # Rotate 90° clockwise for portrait mode
+    FILTER_ARGS="-vf transpose=1"
+else
+    FILTER_ARGS=""
+fi
 
 # Convert each PNG to BMP
 CONVERTED=0
@@ -94,7 +129,7 @@ while IFS= read -r png_file; do
 
     # Convert PNG to 24-bit BMP using ffmpeg
     # -nostdin prevents ffmpeg from consuming stdin (which breaks the while-read loop)
-    ffmpeg -y -nostdin -i "$png_file" -pix_fmt bgr24 "$output_file" -loglevel error
+    ffmpeg -y -nostdin -i "$png_file" $FILTER_ARGS -pix_fmt bgr24 "$output_file" -loglevel error
 
     ((CONVERTED++))
 done <<< "$PNG_FILES"

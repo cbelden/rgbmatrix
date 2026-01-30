@@ -9,7 +9,7 @@ Convert Piskel pixel art exports to BMP files for Adafruit RGB Matrix Portal (32
 ## Usage
 
 ```bash
-./piskel2bmp.sh <input.zip> [output_dir]
+./piskel2bmp.sh [options] <input.zip> [output_dir]
 ```
 
 ### Arguments
@@ -17,11 +17,19 @@ Convert Piskel pixel art exports to BMP files for Adafruit RGB Matrix Portal (32
 - `input.zip` - ZIP file exported from Piskel containing PNG frames
 - `output_dir` - Output directory for BMP files (default: `./bmps`)
 
-### Example
+### Options
+
+- `-p, --portrait` - Rotate images 90° for portrait mode (default: landscape)
+- `-h, --help` - Show help message
+
+### Examples
 
 ```bash
-# Export from Piskel as ZIP, then convert
+# Export from Piskel as ZIP, then convert (landscape mode)
 ./piskel2bmp.sh my_animation.zip
+
+# Convert for portrait mode (rotates 90° clockwise)
+./piskel2bmp.sh -p my_animation.zip
 
 # Specify custom output directory
 ./piskel2bmp.sh my_animation.zip ./output

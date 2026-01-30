@@ -1,6 +1,9 @@
 # Output directory
 bmps/
 
+# Claude Code
+.claude/
+
 # Test artifacts
 test/tmp/
 

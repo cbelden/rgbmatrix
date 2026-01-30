@@ -109,6 +109,28 @@ test_invalid_file_type() {
     pass "Invalid file type handling"
 }
 
+# Test: Portrait mode rotation
+test_portrait_mode() {
+    mkdir -p "$TEST_DIR/portrait_output"
+
+    "$PROJECT_DIR/piskel2bmp.sh" -p "$TEST_DIR/test_input.zip" "$TEST_DIR/portrait_output"
+
+    # Check that BMP was created
+    if [ ! -f "$TEST_DIR/portrait_output/frame_001.bmp" ]; then
+        fail "Portrait mode: frame_001.bmp not created"
+    fi
+
+    # Verify dimensions are rotated (64x32 instead of 32x64)
+    dims=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height \
+        -of csv=p=0 "$TEST_DIR/portrait_output/frame_001.bmp")
+
+    if [ "$dims" != "64,32" ]; then
+        fail "Portrait mode: expected 64,32 but got $dims"
+    fi
+
+    pass "Portrait mode rotation (64x32)"
+}
+
 # Run all tests
 main() {
     echo "Running piskel2bmp tests..."
@@ -123,6 +145,7 @@ main() {
     test_basic_conversion
     test_filename_sanitization
     test_bmp_dimensions
+    test_portrait_mode
     test_missing_input
     test_invalid_file_type
 
