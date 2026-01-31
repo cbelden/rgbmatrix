@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(file:*)"
+      "Bash(file:*)",
+      "Bash(/Users/cbelden/projects/rgbmatrix/tools/piskel2bmp/piskel2bmp.sh:*)"
     ]
   }
 }

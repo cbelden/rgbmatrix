@@ -25,6 +25,7 @@ When the user invokes this skill:
 
 ### For `flash`:
 1. The `<name>` should be the name of a ZIP file in `assets/slideshows/` (with or without .zip extension)
+2. Run `rm -rf /Volumes/CIRCUITPY/bmps`
 2. Run `./tools/piskel2bmp/piskel2bmp.sh assets/slideshows/<name>.zip -o /Volumes/CIRCUITPY/bmps`
 3. This converts the PNGs to BMPs and copies them directly to the CIRCUITPY drive
 4. Confirm the flash was successful and report how many frames were converted
