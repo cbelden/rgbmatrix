@@ -10,6 +10,14 @@ This project controls an RGB LED matrix via a Matrix Portal device running Circu
 
 ## Piskel Workflow
 
+### Create art
+
+Create pixel art using https://www.piskelapp.com.
+
+Tip: For best results, make sure your image is 32x64 pixels (to match the RGB matrix dimensions).
+
+Once you're done, export as a zip file,
+
 ### Import a Piskel animation
 Copy a Piskel ZIP export to the assets folder:
 ```
