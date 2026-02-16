@@ -84,9 +84,9 @@ if [[ ! "$INPUT_ZIP" =~ \.zip$ ]]; then
     error "Input file must be a ZIP file"
 fi
 
-# Check for ffmpeg
-if ! command -v ffmpeg &> /dev/null; then
-    error "ffmpeg is required but not installed"
+# Check for Python3 with Pillow
+if ! python3 -c "from PIL import Image" &> /dev/null; then
+    error "Python3 with Pillow is required but not installed (pip install Pillow)"
 fi
 
 # Create temp directory
@@ -110,15 +110,8 @@ echo "Mode: $ORIENTATION"
 # Create output directory
 mkdir -p "$OUTPUT_DIR"
 
-# Build ffmpeg filter for rotation
-if [ "$ORIENTATION" = "portrait" ]; then
-    # Rotate 90° clockwise for portrait mode
-    FILTER_ARGS="-vf transpose=1"
-else
-    FILTER_ARGS=""
-fi
-
-# Convert each PNG to BMP
+# Convert PNGs to indexed-color BMPs using Pillow
+# Indexed BMP3 format is required by CircuitPython's displayio.OnDiskBitmap
 CONVERTED=0
 while IFS= read -r png_file; do
     # Get base filename without path and extension
@@ -131,11 +124,19 @@ while IFS= read -r png_file; do
 
     echo "Converting: $(basename "$png_file") -> ${safe_name}.bmp"
 
-    # Convert PNG to 24-bit BMP using ffmpeg
-    # -nostdin prevents ffmpeg from consuming stdin (which breaks the while-read loop)
-    ffmpeg -y -nostdin -i "$png_file" $FILTER_ARGS -pix_fmt bgr24 "$output_file" -loglevel error
+    python3 -c "
+from PIL import Image
+img = Image.open('$png_file')
+if '$ORIENTATION' == 'portrait':
+    img = img.transpose(Image.ROTATE_270)
+img = img.convert('P', colors=256)
+img.save('$output_file')
+"
 
     ((CONVERTED++))
 done <<< "$PNG_FILES"
+
+# Clean up macOS resource fork files that cause issues on FAT volumes
+dot_clean "$OUTPUT_DIR" 2>/dev/null || true
 
 success "Done! Converted $CONVERTED file(s) to $OUTPUT_DIR/"
