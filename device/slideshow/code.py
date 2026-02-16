@@ -14,7 +14,8 @@ import time
 import displayio
 from adafruit_matrixportal.matrix import Matrix
 
-DWELL_SEC = 0.1
+FPS = 2
+DWELL_SEC = 1.0 / FPS
 IMAGE_FOLDER = "/bmps"
 
 matrix = Matrix(bit_depth=6)
