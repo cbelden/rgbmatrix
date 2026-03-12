@@ -1,6 +1,6 @@
 # rgbmatrix
 
-A collection of tools for working with RGB matrix panels.
+A collection of tools for working with the Adafruit matrix portal.
 
 ## Projects
 
